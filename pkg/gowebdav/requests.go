@@ -1,8 +1,8 @@
 package gowebdav
 
 import (
-	"context"
 	"bytes"
+	"context"
 	"fmt"
 	"io"
 	"net/http"
