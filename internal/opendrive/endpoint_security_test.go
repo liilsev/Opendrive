@@ -4,7 +4,12 @@ import (
 	"context"
 	"errors"
 	"net"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"strconv"
 	"testing"
+	"time"
 )
 
 type staticEndpointResolver struct {
@@ -23,7 +28,11 @@ func TestValidateRemoteEndpointRejectsUnsafeURLs(t *testing.T) {
 		"http://localhost/",
 		"http://service.localhost/",
 		"http://127.0.0.1/",
-		"http://10.0.0.1/",\n\t\t"http://100.64.0.1/",\n\t\t"http://192.0.2.1/",\n\t\t"http://198.18.0.1/",\n\t\t"https://[2001:db8::1]/",
+		"http://10.0.0.1/",
+		"http://100.64.0.1/",
+		"http://192.0.2.1/",
+		"http://198.18.0.1/",
+		"https://[2001:db8::1]/",
 		"http://169.254.169.254/latest/meta-data/",
 		"http://[::1]/",
 		"http://user:pass@example.com/",
@@ -77,4 +86,32 @@ func TestValidateRemoteEndpointRejectsEmptyDNSAnswer(t *testing.T) {
 	if !errors.Is(err, ErrNoPublicEndpointIPs) {
 		t.Fatalf("expected empty DNS answer error, got %v", err)
 	}
+}
+
+func TestNewPinnedHTTPClientDoesNotFollowRedirects(t *testing.T) {
+	redirected := false
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/next" {
+			redirected = true
+		}
+		http.Redirect(w, r, "/next", http.StatusFound)
+	}))
+	defer server.Close()
+
+	u, err := url.Parse(server.URL)
+	if err != nil { t.Fatal(err) }
+	host, port, err := net.SplitHostPort(u.Host)
+	if err != nil { t.Fatal(err) }
+	portNumber, err := strconv.Atoi(port)
+	if err != nil { t.Fatal(err) }
+	endpoint := &ValidatedEndpoint{URL: u, IPs: []net.IP{net.ParseIP(host)}, Port: strconv.Itoa(portNumber)}
+	client, err := NewPinnedHTTPClient(endpoint, time.Second*5)
+	if err != nil { t.Fatal(err) }
+	defer client.CloseIdleConnections()
+
+	resp, err := client.Get(server.URL)
+	if err != nil { t.Fatal(err) }
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusFound { t.Fatalf("status = %d, want 302", resp.StatusCode) }
+	if redirected { t.Fatal("client followed an unvalidated redirect") }
 }
