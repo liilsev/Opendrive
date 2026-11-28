@@ -53,3 +53,13 @@ The validator is designed for public internet endpoints. Private-network
 WebDAV targets are intentionally unsupported in the hosted Opendrive service.
 A future self-hosted deployment may add an explicit administrator-controlled
 allowlist, never a user-controlled bypass.
+
+## WebDAV client injection boundary
+
+`pkg/gowebdav.Client.SetHTTPClient` now allows a caller to install the complete
+HTTP client produced by `NewPinnedHTTPClient`, preserving its pinned transport,
+timeout, and no-redirect policy as one unit. The upstream WebDAV driver does
+not use this injection point and remains unchanged. This is an integration
+prerequisite only; a dedicated per-user adapter, request-context propagation,
+redirect handling, and controlled-server conformance tests are still required
+before user-supplied WebDAV endpoints can be enabled.
