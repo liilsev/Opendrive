@@ -5,6 +5,7 @@ This roadmap turns the Universal Cloud product decisions into incremental, revie
 ## Phase 0 — Baseline and safe fork (current)
 - [x] Create isolated `universal-cloud` development branch.
 - [x] Inspect repository instructions, module, README, and driver inventory.
+- [x] Document product architecture, security invariants, provider inventory, and delivery sequence.
 - [ ] Run upstream test/build workflow in a supported Go environment and record baseline results.
 - [x] Add the Opendrive routing package to the existing Go unit-test workflow.
 - [ ] Establish CI status for the fork without weakening upstream checks.
