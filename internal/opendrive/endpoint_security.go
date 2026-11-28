@@ -3,10 +3,10 @@ package opendrive
 import (
 	"context"
 	"errors"
+	"crypto/tls"
 	"fmt"
 	"net"
 	"net/http"
-	"crypto/tls"
 	"net/url"
 	"strconv"
 	"strings"
@@ -35,6 +35,7 @@ func (netEndpointResolver) LookupIPAddr(ctx context.Context, host string) ([]net
 // pins the connection to the checked addresses and prevents DNS rebinding.
 type ValidatedEndpoint struct {
 	URL  *url.URL
+	Host string
 	IPs  []net.IP
 	Port string
 }
@@ -91,14 +92,14 @@ func ValidateRemoteEndpoint(ctx context.Context, raw string, resolver EndpointRe
 		}
 	}
 	u.Host = net.JoinHostPort(host, port)
-	return &ValidatedEndpoint{URL: u, IPs: ips, Port: port}, nil
+	return &ValidatedEndpoint{URL: u, Host: host, IPs: ips, Port: port}, nil
 }
 
 // NewPinnedHTTPClient builds a client that uses only the IPs captured during
 // validation. It deliberately disables proxy inheritance and automatic redirects:
 // a proxy would bypass the pinned dialer, while redirects require revalidation.
 func NewPinnedHTTPClient(endpoint *ValidatedEndpoint, timeout time.Duration) (*http.Client, error) {
-	if endpoint == nil || endpoint.URL == nil || len(endpoint.IPs) == 0 || endpoint.Port == "" {
+	if endpoint == nil || endpoint.URL == nil || endpoint.Host == "" || len(endpoint.IPs) == 0 || endpoint.Port == "" {
 		return nil, ErrUnsafeRemoteEndpoint
 	}
 	if timeout <= 0 {
@@ -131,8 +132,8 @@ func (e *ValidatedEndpoint) DialContext(ctx context.Context, network, address st
 	if e == nil || len(e.IPs) == 0 || e.Port == "" {
 		return nil, ErrUnsafeRemoteEndpoint
 	}
-	_, port, err := net.SplitHostPort(address)
-	if err != nil || port != e.Port {
+	host, port, err := net.SplitHostPort(address)
+	if err != nil || port != e.Port || !strings.EqualFold(strings.TrimSuffix(host, "."), e.Host) {
 		return nil, ErrUnsafeRemoteEndpoint
 	}
 	dialer := net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}
