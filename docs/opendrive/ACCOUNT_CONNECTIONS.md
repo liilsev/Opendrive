@@ -15,8 +15,7 @@ The service does not provision or rotate keys, perform OAuth, or connect provide
 ## Security boundary and remaining work
 
 This is not yet a complete OAuth/account-linking feature:
-- Authenticate the user server-side and derive UserID from trusted identity, never request input.
-- Obtain the service from trusted deployment configuration and derive UserID from authenticated server-side identity, never request input.
+- Authenticate the user server-side, obtain the service from trusted deployment configuration, and derive UserID from authenticated identity, never request input.
 - Decrypt credentials only inside trusted server-side provider adapters.
 - OAuth, token refresh/revocation, key rotation, tenant-aware driver instantiation, quota polling, and API routes remain unimplemented.
 - Never expose ciphertext or plaintext credentials in API responses, logs, or errors.
