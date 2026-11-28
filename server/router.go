@@ -80,6 +80,11 @@ func Init(e *gin.Engine) {
 	api.POST("/auth/login/hash", handles.LoginHash)
 	api.POST("/auth/login/ldap", handles.LoginLdap)
 	auth.GET("/me", handles.CurrentUser)
+	// Opendrive user-owned external storage accounts
+	opendriveConnections := auth.Group("/opendrive/connections", middlewares.AuthNotGuest)
+	opendriveConnections.GET("", handles.ListMyStorageConnections)
+	opendriveConnections.POST("", handles.CreateMyStorageConnection)
+	opendriveConnections.POST("/disconnect", handles.DisconnectMyStorageConnection)
 	auth.POST("/me/update", handles.UpdateCurrent)
 	// 媒体应用密钥（每个登录用户都可以为自己的客户端签发密钥）
 	auth.GET("/me/appkey/list", handles.ListMediaAppKeys)
