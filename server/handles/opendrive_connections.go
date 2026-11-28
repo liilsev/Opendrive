@@ -69,8 +69,13 @@ func CreateMyStorageConnection(c *gin.Context) {
 	}
 	req.Provider = strings.TrimSpace(req.Provider)
 	req.Label = strings.TrimSpace(req.Label)
-	if len(req.Credentials) == 0 || !json.Valid(req.Credentials) {
-		common.ErrorStrResp(c, "Credentials must be valid JSON", http.StatusBadRequest)
+	var credentials map[string]json.RawMessage
+	if len(req.Credentials) == 0 || json.Unmarshal(req.Credentials, &credentials) != nil || len(credentials) == 0 {
+		common.ErrorStrResp(c, "Credentials must be a non-empty JSON object", http.StatusBadRequest)
+		return
+	}
+	if req.CapabilitiesJSON != "" && !json.Valid([]byte(req.CapabilitiesJSON)) {
+		common.ErrorStrResp(c, "Capabilities metadata must be valid JSON", http.StatusBadRequest)
 		return
 	}
 	service, err := storageConnectionService()
