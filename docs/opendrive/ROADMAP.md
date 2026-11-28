@@ -7,6 +7,7 @@ This roadmap turns the Universal Cloud product decisions into incremental, revie
 - [x] Inspect repository instructions, module, README, and driver inventory.
 - [x] Document product architecture, security invariants, provider inventory, and delivery sequence.
 - [ ] Run upstream test/build workflow in a supported Go environment and record baseline results.
+- [x] Add the Opendrive routing package to the existing Go unit-test workflow.
 - [ ] Establish CI status for the fork without weakening upstream checks.
 
 ## Phase 1 — Tenant-safe account foundation
@@ -24,6 +25,9 @@ This roadmap turns the Universal Cloud product decisions into incremental, revie
 - Add migration/backfill strategy before changing existing database schemas.
 
 ## Phase 3 — Upload and import routing
+- [x] Implement a standalone, deterministic upload destination planner with capacity, health, enabled-state, upload-capability, and explicit-preference checks.
+- [x] Add unit tests for routing eligibility and destination selection.
+- [ ] Integrate the planner after tenant-safe connected-account ownership and trusted quota observations exist.
 - Let users choose a destination folder and create nested folders during upload.
 - Support device upload, URL import, and import from another connected storage.
 - Route automatically only among eligible connections with sufficient verified capacity and required capabilities.
