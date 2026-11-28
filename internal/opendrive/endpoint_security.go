@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/http"
+	"crypto/tls"
 	"net/url"
 	"strconv"
 	"strings"
@@ -90,6 +92,37 @@ func ValidateRemoteEndpoint(ctx context.Context, raw string, resolver EndpointRe
 	}
 	u.Host = net.JoinHostPort(host, port)
 	return &ValidatedEndpoint{URL: u, IPs: ips, Port: port}, nil
+}
+
+// NewPinnedHTTPClient builds a client that uses only the IPs captured during
+// validation. It deliberately disables proxy inheritance and automatic redirects:
+// a proxy would bypass the pinned dialer, while redirects require revalidation.
+func NewPinnedHTTPClient(endpoint *ValidatedEndpoint, timeout time.Duration) (*http.Client, error) {
+	if endpoint == nil || endpoint.URL == nil || len(endpoint.IPs) == 0 || endpoint.Port == "" {
+		return nil, ErrUnsafeRemoteEndpoint
+	}
+	if timeout <= 0 {
+		timeout = 30 * time.Second
+	}
+	transport := &http.Transport{
+		Proxy:                 nil,
+		DialContext:           endpoint.DialContext,
+		TLSClientConfig:       &tls.Config{MinVersion: tls.VersionTLS12},
+		MaxIdleConns:          16,
+		MaxIdleConnsPerHost:   4,
+		MaxConnsPerHost:       8,
+		IdleConnTimeout:       60 * time.Second,
+		TLSHandshakeTimeout:   10 * time.Second,
+		ResponseHeaderTimeout: 20 * time.Second,
+		ExpectContinueTimeout: time.Second,
+	}
+	return &http.Client{
+		Transport: transport,
+		Timeout:   timeout,
+		CheckRedirect: func(_ *http.Request, _ []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}, nil
 }
 
 // DialContext connects only to addresses checked by ValidateRemoteEndpoint.
