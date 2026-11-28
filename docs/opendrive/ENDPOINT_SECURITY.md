@@ -18,6 +18,9 @@ boundary:
   connects only to those checked IPs while the request URL keeps the original
   hostname for TLS SNI and certificate validation. This prevents a second DNS
   lookup from silently changing the destination.
+- `NewPinnedHTTPClient` builds a bounded-time HTTP client around that pinned
+  dialer, disables ambient proxy use, keeps TLS verification enabled, and
+  refuses automatic redirects so each redirect can be validated separately.
 
 ## Required integration rules
 
