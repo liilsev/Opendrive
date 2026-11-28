@@ -85,6 +85,16 @@ func (c *Client) SetTransport(transport http.RoundTripper) {
 	c.c.Transport = transport
 }
 
+// SetHTTPClient replaces the underlying HTTP client. This allows callers
+// to provide a client with a complete transport, timeout, cookie jar, and
+// redirect policy. The supplied client must not be nil.
+func (c *Client) SetHTTPClient(client *http.Client) {
+	if client == nil {
+		return
+	}
+	c.c = client
+}
+
 // SetJar exposes the ability to set a cookie jar to the client.
 func (c *Client) SetJar(jar http.CookieJar) {
 	c.c.Jar = jar
