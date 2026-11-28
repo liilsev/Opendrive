@@ -17,7 +17,9 @@ boundary:
 - The validated result retains the resolved public IPs. Its `DialContext`
   connects only to those checked IPs while the request URL keeps the original
   hostname for TLS SNI and certificate validation. This prevents a second DNS
-  lookup from silently changing the destination.
+  lookup from silently changing the destination. The dialer also checks that each
+  request uses the exact validated hostname and port, preventing callers from
+  reusing a pinned endpoint object with a different Host/SNI value.
 - `NewPinnedHTTPClient` builds a bounded-time HTTP client around that pinned
   dialer, disables ambient proxy use, keeps TLS verification enabled, and
   refuses automatic redirects so each redirect can be validated separately.
