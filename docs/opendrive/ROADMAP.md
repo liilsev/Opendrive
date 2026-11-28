@@ -71,3 +71,12 @@ This roadmap turns the Universal Cloud product decisions into incremental, revie
 - No rewrite of existing storage drivers merely to rename the product.
 - No destructive cross-provider move without destination verification.
 - Maintain AGPL-3.0 compliance and upstream attribution.
+
+
+### Unified namespace foundation
+
+- [x] Add owner-scoped logical file/folder metadata and provider replica mappings.
+- [x] Add persistence operations with same-owner validation for parent folders and connected accounts.
+- [ ] Add safe rename/move/copy semantics and subtree operations.
+- [ ] Connect logical namespace operations to real provider adapters and transfer workers.
+- [ ] Add authenticated file-manager API and frontend integration.
