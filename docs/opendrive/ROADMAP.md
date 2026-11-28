@@ -11,10 +11,12 @@ This roadmap turns the Universal Cloud product decisions into incremental, revie
 - [ ] Establish CI status for the fork without weakening upstream checks.
 
 ## Phase 1 — Tenant-safe account foundation
-- Define Opendrive user-to-storage-connection ownership and account lifecycle.
+- [x] Add user-owned storage connection model with provider/label uniqueness scoped to each user.
+- [x] Add owner-scoped connection create/read/list/status-update/disconnect DB operations and migration.
+- [ ] Define the authenticated account-linking lifecycle and encrypt/decrypt key management.
 - Ensure secrets are encrypted at rest and never returned by API responses.
 - Add connection health and capability metadata.
-- Add tests proving users cannot access another user's storage connection.
+- [x] Add DB tests proving users cannot read, update, or disconnect another user's connection.
 - Keep existing administrator-configured OpenList mounts working.
 
 ## Phase 2 — Unified namespace
