@@ -73,6 +73,14 @@ This roadmap turns the Universal Cloud product decisions into incremental, revie
 - Maintain AGPL-3.0 compliance and upstream attribution.
 
 
+
+### Remote endpoint hardening
+
+- [x] Validate user-supplied HTTP(S) endpoints and reject private/special-use destinations.
+- [x] Pin outbound connections to validated DNS answers and bind the dialer to the validated hostname and port.
+- [x] Provide a bounded HTTP client with TLS verification, no ambient proxy, and redirects disabled.
+- [ ] Integrate the pinned client into a dedicated per-user WebDAV adapter and test against a controlled WebDAV server.
+
 ### Unified namespace foundation
 
 - [x] Add owner-scoped logical file/folder metadata and provider replica mappings.
