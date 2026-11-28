@@ -5,7 +5,6 @@ This roadmap turns the Universal Cloud product decisions into incremental, revie
 ## Phase 0 — Baseline and safe fork (current)
 - [x] Create isolated `universal-cloud` development branch.
 - [x] Inspect repository instructions, module, README, and driver inventory.
-- [x] Document product architecture, security invariants, provider inventory, and delivery sequence.
 - [ ] Run upstream test/build workflow in a supported Go environment and record baseline results.
 - [x] Add the Opendrive routing package to the existing Go unit-test workflow.
 - [ ] Establish CI status for the fork without weakening upstream checks.
@@ -13,9 +12,11 @@ This roadmap turns the Universal Cloud product decisions into incremental, revie
 ## Phase 1 — Tenant-safe account foundation
 - [x] Add user-owned storage connection model with provider/label uniqueness scoped to each user.
 - [x] Add owner-scoped connection create/read/list/status-update/disconnect DB operations and migration.
-- [ ] Define the authenticated account-linking lifecycle and encrypt/decrypt key management.
-- Ensure secrets are encrypted at rest and never returned by API responses.
-- Add connection health and capability metadata.
+- [x] Add a versioned AES-256-GCM credential envelope with key parsing and tamper/wrong-key tests.
+- [ ] Provision and manage the encryption key through deployment secrets; define rotation and recovery procedures.
+- [ ] Define authenticated account-linking lifecycle and OAuth/token refresh/revocation.
+- [ ] Ensure credentials are encrypted before persistence and never returned by API responses.
+- [ ] Add connection health and capability metadata from real provider observations.
 - [x] Add DB tests proving users cannot read, update, or disconnect another user's connection.
 - Keep existing administrator-configured OpenList mounts working.
 
