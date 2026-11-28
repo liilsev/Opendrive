@@ -20,3 +20,13 @@ This is not yet a complete OAuth/account-linking feature:
 - OAuth, token refresh/revocation, key rotation, tenant-aware driver instantiation, quota polling, and API routes remain unimplemented.
 - Never expose ciphertext or plaintext credentials in API responses, logs, or errors.
 - Existing administrator-managed OpenList mounts remain unchanged.
+
+## Authenticated API
+
+The current API foundation exposes these endpoints under the configured API base path:
+
+- `GET /api/opendrive/connections` — list the authenticated user's connected accounts (metadata only).
+- `POST /api/opendrive/connections` — create a connection. JSON body: `{"provider":"webdav","label":"personal","credentials":{"endpoint":"https://example.invalid","username":"...","password":"..."}}`.
+- `POST /api/opendrive/connections/disconnect` — disconnect using `{"id":123}`; this removes only Opendrive's connection record.
+
+All three routes require a non-guest authenticated user. The owner ID is taken from OpenList's authenticated request context and is never accepted from the request body. Create requests are limited to 64 KiB. The encryption key must be configured before the endpoints can create or list account records. These endpoints persist credentials but do not yet authenticate against, refresh, or instantiate a provider driver; provider-specific validation and OAuth flows are the next integration layer.
