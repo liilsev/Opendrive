@@ -2,7 +2,6 @@ package opendrive
 
 import (
 	"encoding/base64"
-	"os"
 	"testing"
 )
 
@@ -26,10 +25,3 @@ func TestNewStorageConnectionServiceFromEnv(t *testing.T) {
 	}
 }
 
-func TestCredentialKeyEnvironmentIsNotPersisted(t *testing.T) {
-	const marker = "test-only-secret-marker"
-	t.Setenv(CredentialKeyEnv, marker)
-	if os.Getenv(CredentialKeyEnv) != marker {
-		t.Fatal("test environment setup failed")
-	}
-}
