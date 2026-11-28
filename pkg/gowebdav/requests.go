@@ -1,6 +1,7 @@
 package gowebdav
 
 import (
+	"context"
 	"bytes"
 	"fmt"
 	"io"
@@ -9,7 +10,16 @@ import (
 	"strings"
 )
 
-func (c *Client) req(method, path string, body io.Reader, intercept func(*http.Request)) (req *http.Response, err error) {
+func (c *Client) req(method, path string, body io.Reader, intercept func(*http.Request)) (*http.Response, error) {
+	return c.reqContext(context.Background(), method, path, body, intercept)
+}
+
+// reqContext builds and executes a request that is canceled when ctx is done.
+// Keeping req as a compatibility wrapper preserves the existing public API.
+func (c *Client) reqContext(ctx context.Context, method, path string, body io.Reader, intercept func(*http.Request)) (req *http.Response, err error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
 	var r *http.Request
 	var retryBuf io.Reader
 	canRetry := true
@@ -32,9 +42,9 @@ func (c *Client) req(method, path string, body io.Reader, intercept func(*http.R
 			retryBuf = buff
 			body = io.TeeReader(body, buff)
 		}
-		r, err = http.NewRequest(method, PathEscape(Join(c.root, path)), body)
+		r, err = http.NewRequestWithContext(ctx, method, PathEscape(Join(c.root, path)), body)
 	} else {
-		r, err = http.NewRequest(method, PathEscape(Join(c.root, path)), nil)
+		r, err = http.NewRequestWithContext(ctx, method, PathEscape(Join(c.root, path)), nil)
 	}
 
 	if err != nil {
@@ -86,7 +96,7 @@ func (c *Client) req(method, path string, body io.Reader, intercept func(*http.R
 		// retryBuf will be nil if body was nil initially so no check
 		// for body == nil is required here.
 		if canRetry {
-			return c.req(method, path, retryBuf, intercept)
+			return c.reqContext(ctx, method, path, retryBuf, intercept)
 		}
 	} else if rs.StatusCode == 401 {
 		return rs, newPathError("Authorize", c.root, rs.StatusCode)
