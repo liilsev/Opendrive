@@ -84,7 +84,7 @@ func ValidateRemoteEndpoint(ctx context.Context, raw string, resolver EndpointRe
 		return nil, ErrNoPublicEndpointIPs
 	}
 	for _, ip := range ips {
-		if ip == nil || !ip.IsGlobalUnicast() || ip.IsPrivate() || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsUnspecified() {
+		if !isPublicEndpointIP(ip) {
 			return nil, ErrUnsafeRemoteEndpoint
 		}
 	}
