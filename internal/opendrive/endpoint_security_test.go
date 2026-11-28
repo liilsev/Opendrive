@@ -104,7 +104,7 @@ func TestNewPinnedHTTPClientDoesNotFollowRedirects(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	portNumber, err := strconv.Atoi(port)
 	if err != nil { t.Fatal(err) }
-	endpoint := &ValidatedEndpoint{URL: u, IPs: []net.IP{net.ParseIP(host)}, Port: strconv.Itoa(portNumber)}
+	endpoint := &ValidatedEndpoint{URL: u, Host: host, IPs: []net.IP{net.ParseIP(host)}, Port: strconv.Itoa(portNumber)}
 	client, err := NewPinnedHTTPClient(endpoint, time.Second*5)
 	if err != nil { t.Fatal(err) }
 	defer client.CloseIdleConnections()
@@ -114,4 +114,11 @@ func TestNewPinnedHTTPClientDoesNotFollowRedirects(t *testing.T) {
 	resp.Body.Close()
 	if resp.StatusCode != http.StatusFound { t.Fatalf("status = %d, want 302", resp.StatusCode) }
 	if redirected { t.Fatal("client followed an unvalidated redirect") }
+}
+
+func TestPinnedDialerRejectsDifferentHostname(t *testing.T) {
+	endpoint := &ValidatedEndpoint{Host: "storage.example", Port: "443", IPs: []net.IP{net.ParseIP("8.8.8.8")}}
+	if _, err := endpoint.DialContext(context.Background(), "tcp", "attacker.example:443"); !errors.Is(err, ErrUnsafeRemoteEndpoint) {
+		t.Fatalf("different hostname was accepted: %v", err)
+	}
 }
